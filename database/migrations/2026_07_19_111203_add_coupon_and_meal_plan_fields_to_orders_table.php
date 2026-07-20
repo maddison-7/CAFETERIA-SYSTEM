@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('orders', function (Blueprint $table) {
+            $table->foreignId('coupon_id')->nullable()->after('total_amount')->constrained()->nullOnDelete();
+            $table->decimal('discount_amount', 10, 2)->default(0)->after('coupon_id');
+            $table->integer('loyalty_points_redeemed')->default(0)->after('discount_amount');
+            $table->boolean('paid_via_meal_plan')->default(false)->after('loyalty_points_redeemed');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('orders', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('coupon_id');
+            $table->dropColumn(['discount_amount', 'loyalty_points_redeemed', 'paid_via_meal_plan']);
+        });
+    }
+};
